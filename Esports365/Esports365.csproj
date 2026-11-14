@@ -6,4 +6,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Content Include="..\..\..\..\Downloads\Esports365-Dynamic-Picture-Assets\cs2-feature.jpg" Link="wwwroot\img\cs2-feature.jpg" />
+    <Content Include="..\..\..\..\Downloads\Esports365-Dynamic-Picture-Assets\rocket-feature.jpg" Link="wwwroot\img\rocket-feature.jpg" />
+    <Content Include="..\..\..\..\Downloads\Esports365-Dynamic-Picture-Assets\valorant-feature.jpg" Link="wwwroot\img\valorant-feature.jpg" />
+  </ItemGroup>
+
 </Project>

@@ -1,9 +1,6 @@
 
 "use strict";
 
-/* Course-project static front-end demonstration;
-   no real authentication or live sports API. */
-
 const DEMO_MATCHES = [
     { game: 'VALORANT', a: 'Falcon Core', b: 'Nova Pulse', date: '2026-11-08', time: '19:00', platform: 'Twitch (demo)', status: 'upcoming', score: '—' },
     { game: 'Rocket League', a: 'Orbit GG', b: 'Cyber Lions', date: '2026-11-10', time: '20:30', platform: 'YouTube (demo)', status: 'upcoming', score: '—' },
@@ -84,9 +81,7 @@ function renderMatchCards(id, matches) {
     }
 }
 
-// HOME PAGE
 function initHome() {
-
     const game = safeGet('esports365_game');
     const team = safeGet('esports365_team');
 
@@ -103,7 +98,6 @@ function initHome() {
     renderMatchCards('upcoming-cards', upcoming);
 
     const results = DEMO_MATCHES.filter(m => m.status === 'completed');
-
     const body = $('results-body');
 
     if (body) {
@@ -124,9 +118,50 @@ function initHome() {
     }
 }
 
-// CHOOSE TEAM PAGE
-function initChoose() {
+function initFeaturedGame() {
+    const games = {
+        valorant: {
+            title: 'VALORANT',
+            image: '/img/valorant-feature.jpg',
+            description: 'Explore tactical gameplay and competitive team matches.'
+        },
+        rocket: {
+            title: 'Rocket League',
+            image: '/img/rocket-feature.jpg',
+            description: 'Experience high-speed car football and competitive action.'
+        },
+        cs2: {
+            title: 'Counter-Strike 2',
+            image: '/img/cs2-feature.jpg',
+            description: 'Discover tactical gameplay and competitive team strategies.'
+        }
+    };
 
+    const image = $('featured-image');
+    const title = $('featured-title');
+    const description = $('featured-description');
+    const buttons = document.querySelectorAll('#featured-game [data-game]');
+
+    if (!image || !title || !description) return;
+
+    buttons.forEach(button => {
+        button.addEventListener('click', () => {
+            const game = games[button.dataset.game];
+
+            if (!game) return;
+
+            image.src = game.image;
+            image.alt = game.title + ' game artwork';
+            title.textContent = game.title;
+            description.textContent = game.description;
+
+            buttons.forEach(item => item.classList.remove('active'));
+            button.classList.add('active');
+        });
+    });
+}
+
+function initChoose() {
     const game = $('game-select');
     const team = $('team-select');
     const form = $('favorite-form');
@@ -134,7 +169,6 @@ function initChoose() {
     if (!game || !team || !form) return;
 
     function update() {
-
         const names = GAME_TEAMS[game.value] || [];
 
         team.innerHTML =
@@ -159,7 +193,6 @@ function initChoose() {
     update();
 
     form.addEventListener('submit', e => {
-
         e.preventDefault();
 
         if (!form.reportValidity()) return;
@@ -178,17 +211,13 @@ function initChoose() {
         setTimeout(() => {
             window.location.href = next;
         }, 500);
-
     });
 }
 
-// MATCHES PAGE
 function initMatches() {
-
     const search = $('match-search');
     const game = $('match-game');
     const state = $('match-status');
-
     const suggestions = $('team-suggestions');
 
     if (suggestions) {
@@ -200,7 +229,6 @@ function initMatches() {
     }
 
     function update() {
-
         let items = DEMO_MATCHES.filter(m =>
             (!game || !game.value || m.game === game.value) &&
             (!state || !state.value || m.status === state.value)
@@ -232,123 +260,80 @@ function initMatches() {
     update();
 }
 
-// AUTHENTICATION FORM VALIDATION
 function initAuth() {
-
     const form = $('auth-form');
 
     if (!form) return;
 
     form.addEventListener('submit', function (e) {
-
         e.preventDefault();
 
         const name = $('name');
         const email = $('email');
         const pwd = $('password');
         const confirm = $('confirmPassword');
-
         const feedback = $('auth-feedback');
 
-        // 1. Check required fields
         if (!form.checkValidity()) {
             form.reportValidity();
             return;
         }
 
-        // 2. Validate name (Sign Up only)
         if (name && name.value.trim().length < 3) {
-
-            showFeedback(
-                feedback,
-                'Name must contain at least 3 characters.',
-                true
-            );
-
+            showFeedback(feedback, 'Name must contain at least 3 characters.', true);
             name.focus();
             return;
         }
 
-        // 3. Validate email
         if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
-
-            showFeedback(
-                feedback,
-                'Please enter a valid email address.',
-                true
-            );
-
+            showFeedback(feedback, 'Please enter a valid email address.', true);
             email.focus();
             return;
         }
 
-        // 4. Validate password length
         if (pwd && pwd.value.length < 6) {
-
-            showFeedback(
-                feedback,
-                'Password must contain at least 6 characters.',
-                true
-            );
-
+            showFeedback(feedback, 'Password must contain at least 6 characters.', true);
             pwd.focus();
             return;
         }
 
-        // 5. Confirm password (Sign Up only)
         if (confirm && pwd.value !== confirm.value) {
-
-            showFeedback(
-                feedback,
-                'Passwords do not match.',
-                true
-            );
-
+            showFeedback(feedback, 'Passwords do not match.', true);
             confirm.focus();
             return;
         }
 
-        // 6. Save display name locally
         if (name) {
-            safeSet(
-                'esports365_display_name',
-                name.value.trim()
-            );
+            safeSet('esports365_display_name', name.value.trim());
         }
 
-        // 7. Display success message
         showFeedback(
             feedback,
             'Validation successful! Demo mode: no real account has been created.',
             false
         );
 
-        // 8. Navigate to the next page
         const page = document.body.dataset.page;
-
-        const defaultNext =
-            page === 'signup' ? '/ChooseTeam' : '/Home';
-
+        const defaultNext = page === 'signup' ? '/ChooseTeam' : '/Home';
         const next = form.dataset.next || defaultNext;
 
         setTimeout(function () {
             window.location.href = next;
         }, 1000);
-
     });
 }
 
-// INITIALIZE PAGE FUNCTIONS
 document.addEventListener('DOMContentLoaded', () => {
-
     const page = document.body.dataset.page;
 
-    if (page === 'home') initHome();
+    if (page === 'home') {
+        initHome();
+        initFeaturedGame();
+    }
 
     if (page === 'choose') initChoose();
 
     if (page === 'matches') initMatches();
 
     if (page === 'login' || page === 'signup') initAuth();
-
 });
