@@ -17,8 +17,66 @@ function showFeedback(node,msg,isError){if(!node)return;node.textContent=msg;nod
 function matchCard(m){return `<article class="card match-card"><div class="badge-row"><span class="tag">${esc(m.game)}</span><span class="tag ${m.status==='upcoming'?'gold':''}">${m.status==='upcoming'?'Upcoming':'Final'}</span></div><div class="match-teams"><span>${esc(m.a)}</span><span class="match-vs">${m.status==='upcoming'?'VS':esc(m.score)}</span><span>${esc(m.b)}</span></div><div class="match-meta">${esc(m.date)} · ${esc(m.time)} (demo time) · ${esc(m.platform)}</div></article>`;}
 function renderMatchCards(id,matches){const node=$(id);if(node)node.innerHTML=matches.length?matches.map(matchCard).join(''):'<p class="empty">No demo matches match the filters.</p>';}
 function initHome(){const game=safeGet('esports365_game'),team=safeGet('esports365_team');if($('favorite-name'))$('favorite-name').textContent=team||'Not selected yet';if($('favorite-game'))$('favorite-game').textContent=game||'Choose your favorite team';const upcoming=DEMO_MATCHES.filter(m=>m.status==='upcoming');renderMatchCards('upcoming-cards',upcoming);const results=DEMO_MATCHES.filter(m=>m.status==='completed');const body=$('results-body');if(body)body.innerHTML=results.map(m=>`<tr><td>${esc(m.game)}</td><td>${esc(m.a)} vs ${esc(m.b)}</td><td>${esc(m.score)}</td><td>${esc(m.date)}</td></tr>`).join('');if($('total-games'))$('total-games').textContent='3';if($('total-upcoming'))$('total-upcoming').textContent=String(upcoming.length);}
+
+function initFeaturedGame(){
+  const games={
+    valorant:{title:'VALORANT',image:'assets/valorant-feature.jpg',description:'Explore tactical gameplay and competitive team matches.'},
+    rocket:{title:'Rocket League',image:'assets/rocket-feature.jpg',description:'Experience high-speed car football and competitive action.'},
+    cs2:{title:'Counter-Strike 2',image:'assets/cs2-feature.jpg',description:'Discover tactical gameplay and competitive team strategies.'}
+  };
+  const image=$('featured-image'), title=$('featured-title'), description=$('featured-description');
+  const buttons=document.querySelectorAll('#featured-game [data-game]');
+  if(!image||!title||!description||!buttons.length)return;
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    const game=games[button.dataset.game];
+    if(!game)return;
+    image.src=game.image;
+    image.alt=game.title+' game artwork';
+    title.textContent=game.title;
+    description.textContent=game.description;
+    buttons.forEach(item=>{item.classList.remove('active');item.setAttribute('aria-pressed','false');});
+    button.classList.add('active');
+    button.setAttribute('aria-pressed','true');
+  }));
+}
+
 function initChoose(){const game=$('game-select'),team=$('team-select'),form=$('favorite-form');if(!game||!team||!form)return;function update(){const names=GAME_TEAMS[game.value]||[];team.innerHTML='<option value="">Select a team</option>'+names.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');const saved=safeGet('esports365_team');if(names.includes(saved))team.value=saved;}game.addEventListener('change',update);if(GAME_TEAMS[safeGet('esports365_game')])game.value=safeGet('esports365_game');update();form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;safeSet('esports365_game',game.value);safeSet('esports365_team',team.value);showFeedback($('favorite-message'),`Saved ${team.value} as your favorite ${game.value} team (in this browser).`,false);const next=form.dataset.next||'index.html';setTimeout(()=>{window.location.href=next},500);});}
 function initMatches(){const search=$('match-search'),game=$('match-game'),state=$('match-status');const suggestions=$('team-suggestions');if(suggestions)suggestions.innerHTML=[...new Set(DEMO_MATCHES.flatMap(m=>[m.a,m.b]))].map(x=>`<option value="${esc(x)}"></option>`).join('');function update(){let items=DEMO_MATCHES.filter(m=>(!game||!game.value||m.game===game.value)&&(!state||!state.value||m.status===state.value));const q=(search?.value||'').toLowerCase().trim();if(q)items=items.filter(m=>[m.game,m.a,m.b,m.platform].some(s=>s.toLowerCase().includes(q)));renderMatchCards('matches-grid',items);if($('match-count'))$('match-count').textContent=`${items.length} demo matches`;}
 [search,game,state].forEach(el=>el&&el.addEventListener(el===search?'input':'change',update));update();}
-function initAuth(){const form=$('auth-form');if(!form)return;form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const pwd=$('password'),confirm=$('confirmPassword');if(confirm&&pwd?.value!==confirm.value){showFeedback($('auth-feedback'),'Passwords must match.',true);return;}if($('name'))safeSet('esports365_display_name',$('name').value.trim());showFeedback($('auth-feedback'),'Demo mode: no real account has been created or authenticated. Opening team selection...',false);const next=form.dataset.next||'choose-team.html';setTimeout(()=>window.location.href=next,700);});}
-document.addEventListener('DOMContentLoaded',()=>{const page=document.body.dataset.page;if(page==='home')initHome();if(page==='choose')initChoose();if(page==='matches')initMatches();if(page==='login'||page==='signup')initAuth();});
+function initAuth(){
+  const form=$('auth-form');
+  if(!form)return;
+  form.addEventListener('submit',e=>{
+    e.preventDefault();
+    const feedback=$('auth-feedback'),name=$('name'),email=$('email');
+    const pwd=$('password'),confirm=$('confirmPassword');
+    // Browser constraint validation + explicit JavaScript input checks.
+    if(!form.checkValidity()){
+      form.reportValidity();
+      showFeedback(feedback,'Please fill in all required fields correctly.',true);
+      return;
+    }
+    if(name && name.value.trim().length<3){
+      showFeedback(feedback,'Name must contain at least 3 characters.',true);
+      name.focus();return;
+    }
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){
+      showFeedback(feedback,'Please enter a valid email address.',true);
+      email.focus();return;
+    }
+    if(pwd && pwd.value.length<6){
+      showFeedback(feedback,'Password must contain at least 6 characters.',true);
+      pwd.focus();return;
+    }
+    if(confirm && pwd.value!==confirm.value){
+      showFeedback(feedback,'Passwords do not match.',true);
+      confirm.focus();return;
+    }
+    if(name)safeSet('esports365_display_name',name.value.trim());
+    showFeedback(feedback,'Validation successful! Demo only: no real account is created or authenticated.',false);
+    const next=form.dataset.next||'choose-team.html';
+    setTimeout(()=>window.location.href=next,900);
+  });
+}
+
+document.addEventListener('DOMContentLoaded',()=>{const page=document.body.dataset.page;if(page==='home'){initHome();initFeaturedGame();}if(page==='choose')initChoose();if(page==='matches')initMatches();if(page==='login'||page==='signup')initAuth();});

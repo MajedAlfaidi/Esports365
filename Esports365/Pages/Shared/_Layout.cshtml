@@ -1,52 +1,45 @@
-﻿<!DOCTYPE html>
+@{
+    var pageName = ViewData["Page"]?.ToString() ?? "home";
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Esports365</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <meta name="description" content="Esports365 student esports dashboard, game selector, matches, and demo results" />
+    <title>Esports365 | @ViewData["Title"]</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Esports365.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">Esports365</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+<body data-page="@pageName" style="--page-accent:#f5b942">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand">
+                <img class="brand-map" src="~/img/esports-badge.svg" width="240" height="72"
+                     alt="Esports365 project logo — click to learn about us" usemap="#brand-map" />
+                <map name="brand-map">
+                    <area shape="rect" coords="0,0,240,72" asp-page="/About" alt="About Esports365" />
+                </map>
             </div>
-        </nav>
+            <nav class="menu" aria-label="Main navigation">
+                <a asp-page="/Home" aria-current="@(pageName == "home" ? "page" : null)">Home</a>
+                <a asp-page="/Matches" aria-current="@(pageName == "matches" ? "page" : null)">Matches</a>
+                <a asp-page="/ChooseTeam" aria-current="@(pageName == "choose" ? "page" : null)">Favorite Team</a>
+                <a asp-page="/About" aria-current="@(pageName == "about" ? "page" : null)">About Us</a>
+                <a asp-page="/Index" aria-current="@(pageName == "login" ? "page" : null)">Login</a>
+                <a asp-page="/SignUp" aria-current="@(pageName == "signup" ? "page" : null)" class="menu-cta">Sign Up</a>
+            </nav>
+        </div>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Esports365 - <a asp-area="" asp-page="/Privacy">Privacy</a>
+    @RenderBody()
+    <footer class="footer">
+        <div class="footer-inner">
+            <span>© 2026 Esports365 · CPIS358 university course project</span>
+            <span><a asp-page="/About">About Us</a><a asp-page="/Matches">Matches</a><a href="/Home#top">Back to top</a></span>
         </div>
     </footer>
-
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

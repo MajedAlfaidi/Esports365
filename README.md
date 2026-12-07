@@ -29,3 +29,14 @@ The Login and Sign Up are visual front-end demonstrations. They do not perform s
 
 ## GitHub contribution credit
 Each teammate should clone/pull, commit their own contributions, and push from their GitHub-linked email. A ZIP does not carry commits or contribution history. Capture a screenshot of each teammate's GitHub contribution calendar for the assignment report.
+
+
+## Assignment 2 — JavaScript & shared Razor layout
+
+* **Dynamic Picture & Text:** `docs/index.html` and `Esports365/Pages/Home.cshtml` use the three featured game buttons. External JavaScript changes image `src`, heading text, description, button classes and `aria-pressed`.
+* **Form Validation (JavaScript):** `docs/assets/site.js` and `Esports365/wwwroot/js/site.js` validate email format, password length, full name and matching signup passwords; both use event handlers and feedback text. These are *prototype forms*, not real authentication.
+* **Functions, conditions, repetition:** `initAuth`, `initFeaturedGame`, `initMatches` and `initChoose` demonstrate functions, `if`, `forEach`, `filter` and DOM updates.
+* **Embedded JavaScript:** `docs/about.html` and `Esports365/Pages/About.cshtml` include a small inline click handler to show/hide project details, while an external `site.js` remains linked.
+* **Master Page:** All six Razor pages use `Esports365/Pages/Shared/_Layout.cshtml`, with shared header, navigation, logo image map, footer, and script imports. The published `/docs` version is **static HTML**, since GitHub Pages cannot execute ASP.NET Core Razor on the server.
+* **Deployment:** GitHub Pages → branch `master`, folder `/docs`. The Razor project requires an ASP.NET Core hosting environment and is not executed by GitHub Pages.
+* **Demo assets:** Fixture names, dates, results and platforms are illustrative academic examples. No real account is created.

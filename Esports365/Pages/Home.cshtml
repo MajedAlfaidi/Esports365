@@ -1,61 +1,11 @@
 @page
 @{
-    Layout = null;
+    Layout = "_Layout";
+    ViewData["Title"] = "Dashboard";
+    ViewData["Page"] = "home";
 }
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Esports365 — student esports team tracker, fixtures and demo results">
-    <title>Esports365 | Dashboard</title>
-    <link rel="stylesheet" href="/css/site.css">
-    <style>
-            .course-demo-label {
-                letter-spacing: .03em;
-            }
 
-            .featured-game-image {
-                display: block;
-                width: 100%;
-                max-width: 600px;
-                height: 240px;
-                object-fit: contain;
-                margin: 0 auto 20px;
-            }
-
-            .game-button.active {
-                background: var(--gold);
-                color: #212529;
-            }
-    </style>
-    <script src="/js/site.js" defer></script>
-</head>
-<body data-page="home" style="--page-accent:#f5b942">
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-
-    <header class="site-header">
-        <div class="header-inner">
-            <div class="brand">
-                <img class="brand-map" src="/img/esports-badge.svg" width="240" height="72"
-                     alt="Esports365 project logo — click to learn about us" usemap="#brand-map">
-                <map name="brand-map">
-                    <area shape="rect" coords="0,0,240,72" href="/About" alt="About Esports365">
-                </map>
-            </div>
-
-            <nav class="menu" aria-label="Main navigation">
-                <a href="/Home" aria-current="page">Home</a>
-                <a href="/Matches">Matches</a>
-                <a href="/ChooseTeam">Favorite Team</a>
-                <a href="/About">About Us</a>
-                <a href="/">Login</a>
-                <a href="/SignUp" class="menu-cta">Sign Up</a>
-            </nav>
-        </div>
-    </header>
-
-    <main id="main-content" class="container">
+<main id="main-content" class="container">
         <section class="hero" id="top">
             <div class="eyebrow">Your esports scoreboard • Course demo</div>
             <h1>
@@ -168,16 +118,8 @@
             </p>
         </section>
     </main>
-
-    <footer class="footer">
-        <div class="footer-inner">
-            <span>© 2026 Esports365 · CPIS358 university course project</span>
-            <span>
-                <a href="/About">About Us</a>
-                <a href="/Matches">Matches</a>
-                <a href="/Home#top">Back to top</a>
-            </span>
-        </div>
-    </footer>
-</body>
-</html>
+@section Styles {
+<style>
+    .course-demo-label { letter-spacing: .03em; }
+</style>
+}

@@ -15,6 +15,30 @@
 <section class="section-block grid two" id="mission"><article class="card"><h2>Problem</h2><p>Esports fans follow multiple games and teams, but match schedules, scores and streaming information can be scattered across platforms. Finding one team’s upcoming events takes time.</p></article><article class="card"><h2>Our solution</h2><p>Esports365 provides a central website where visitors choose a favorite team, explore upcoming fixtures and review previous results in a clear dark-themed interface.</p></article></section>
 <section class="section-block"><h2>Features</h2><ul class="about-list"><li>Team selection based on game</li><li>Dashboard featuring chosen team and recent results</li><li>Matches page with filters and demo streaming platforms</li><li>Responsive layouts and accessible form fields</li></ul></section>
 <section class="section-block" id="sitemap"><h2>Site map</h2><div class="card"><p><a href="index.html">Home / Dashboard</a> → <a href="choose-team.html">Choose favorite team</a> → <a href="matches.html">Matches</a></p><p><a href="login.html">Login</a> · <a href="signup.html">Sign Up</a> · <a href="about.html">About Us</a></p><p class="small muted">Navigation is available on every page. This page also demonstrates internal navigation: <a href="#mission">Project mission</a> · <a href="#sitemap">Site map</a>.</p></div></section>
-<section class="section-block"><h2>About the demo</h2><p>All fixtures and team names are illustrative. This version is a static assignment prototype, not a production application; it does not provide secure account authentication or live match feeds.</p></section></main>
+<section class="section-block"><h2>About the demo</h2><p>All fixtures and team names are illustrative. This version is a static assignment prototype, not a production application; it does not provide secure account authentication or live match feeds.</p></section>
+<section class="section-block" id="interactive-about" aria-labelledby="interactive-about-title">
+  <h2 id="interactive-about-title">Interactive project information</h2>
+  <div class="card">
+    <p>Explore how the course project responds to user actions.</p>
+    <button type="button" id="details-toggle" class="btn" aria-controls="project-details" aria-expanded="false">Show project details</button>
+    <p id="project-details" hidden>Esports365 uses JavaScript functions, click events, conditional logic and DOM updates to switch featured games, validate demo forms, save favorite teams and filter match cards.</p>
+  </div>
+</section>
+</main>
 <footer class="footer"><div class="footer-inner"><span>© 2026 Esports365 · CPIS358 university course project</span><span><a href="about.html">About Us</a><a href="matches.html">Matches</a><a href="index.html#top">Back to top</a></span></div></footer>
+<script>
+// Assignment 2: embedded JavaScript example (the external site.js remains loaded).
+document.addEventListener('DOMContentLoaded', function () {
+  const button = document.getElementById('details-toggle');
+  const details = document.getElementById('project-details');
+  if (!button || !details) return;
+  button.addEventListener('click', function () {
+    const isOpen = button.getAttribute('aria-expanded') === 'true';
+    details.hidden = isOpen;
+    button.setAttribute('aria-expanded', String(!isOpen));
+    button.textContent = isOpen ? 'Show project details' : 'Hide project details';
+    button.classList.toggle('btn-primary', !isOpen);
+  });
+});
+</script>
 </body></html>

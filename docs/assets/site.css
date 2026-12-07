@@ -67,3 +67,9 @@ table{width:100%;border-collapse:collapse;text-align:left}caption{text-align:lef
 @media(max-width:820px){.grid{grid-template-columns:1fr 1fr}.header-inner{flex-direction:column;gap:6px;padding-bottom:14px}.menu{justify-content:center}}
 @media(max-width:560px){.grid,.grid.two{grid-template-columns:1fr}.hero{padding:29px 22px}.brand-map{width:240px}.menu a{font-size:12px;padding:7px 9px}.container{padding:23px 14px 42px}.login-card{padding:24px}}
 @media print{.site-header,.footer,.hero-actions,.filters,.btn{display:none!important}body{background:white;color:black}.card,.table-wrap{border:1px solid #444;box-shadow:none}}
+
+
+/* Assignment 2: featured game interactive display and selected game button */
+.featured-game-image{display:block;width:100%;max-width:600px;height:240px;object-fit:contain;margin:0 auto 20px}
+.game-button.active{background:var(--gold);color:#212529;border-color:var(--gold)}
+#interactive-about .btn{margin:6px 0 10px}
