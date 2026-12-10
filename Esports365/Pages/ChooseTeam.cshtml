@@ -1,14 +1,71 @@
 @page
+@model Esports365.Pages.ChooseTeamModel
+
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Favorite Team";
     ViewData["Page"] = "choose";
 }
 
-<main id="main-content" class="container"><section class="hero"><div class="eyebrow">Step 1 · Personalize your feed</div><h1>Choose your favorite team</h1><p class="lead">Pick a game, then select a team. Your choice will appear on the dashboard on this device.</p></section>
-<div class="form-wrap"><section class="card" aria-labelledby="choose-heading"><h2 id="choose-heading">Team preferences</h2><form id="favorite-form" data-next="/Home"><div class="field"><label for="game-select">Choose a game</label><select id="game-select" name="game" required><option value="">Select a game</option><option value="VALORANT">VALORANT</option><option value="Rocket League">Rocket League</option><option value="Counter-Strike 2">Counter-Strike 2</option></select></div><div class="field"><label for="team-select">Choose your team</label><select id="team-select" name="team" required><option value="">Select a game first</option></select></div><p class="helper">Teams are fictional examples for the university project. Your preference is saved locally in this browser.</p><button class="btn btn-primary" type="submit">Save favorite and view dashboard</button><p id="favorite-message" class="feedback" role="status" hidden></p></form></section></div></main>
+<main id="main-content" class="container">
+    <section class="hero">
+        <div class="eyebrow">Step 1 · Personalize your feed</div>
+        <h1>Choose your favorite team</h1>
+        <p class="lead">
+            Pick a game, then select a team.
+            Your choice will be processed by the server.
+        </p>
+    </section>
+
+    <div class="form-wrap">
+        <section class="card" aria-labelledby="choose-heading">
+            <h2 id="choose-heading">Team preferences</h2>
+
+            <form method="post" id="favorite-form">
+
+                <div class="field">
+                    <label for="game-select">Choose a game</label>
+
+                    <select id="game-select" name="Game" required>
+                        <option value="">Select a game</option>
+                        <option value="VALORANT">VALORANT</option>
+                        <option value="Rocket League">Rocket League</option>
+                        <option value="Counter-Strike 2">Counter-Strike 2</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="team-select">Choose your team</label>
+
+                    <select id="team-select" name="Team" required>
+                        <option value="">Select a game first</option>
+                    </select>
+                </div>
+
+                <p class="helper">
+                    Teams are fictional examples for the university project.
+                </p>
+
+                <button class="btn btn-primary" type="submit">
+                    Save favorite and view dashboard
+                </button>
+
+                @if (!string.IsNullOrEmpty(Model.Message))
+                {
+                    <p class="feedback" role="status">
+                        @Model.Message
+                    </p>
+                }
+
+            </form>
+        </section>
+    </div>
+</main>
+
 @section Styles {
-<style>
-    .course-demo-label { letter-spacing: .03em; }
-</style>
+    <style>
+        .course-demo-label {
+            letter-spacing: .03em;
+        }
+    </style>
 }

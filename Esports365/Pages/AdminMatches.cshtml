@@ -1,0 +1,257 @@
+﻿@page
+@model Esports365.Pages.AdminMatchesModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Manage Matches";
+    ViewData["Page"] = "admin-matches";
+}
+
+<main class="container">
+
+    <section class="hero">
+        <div class="eyebrow">ADMINISTRATION</div>
+        <h1>Manage matches</h1>
+        <p class="lead">
+            View and manage matches stored in the project database.
+        </p>
+    </section>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="demo-banner">@TempData["Message"]</div>
+    }
+
+    <section class="section-block">
+        <div class="section-header">
+            <h2>@(Model.EditingMatchId.HasValue ? "Edit match" : "Add a new match")</h2>
+        </div>
+
+        <form method="post"
+              asp-page-handler="@(Model.EditingMatchId.HasValue ? "Update" : "Create")"
+              class="match-form">
+
+            @if (Model.EditingMatchId.HasValue)
+            {
+                <input type="hidden" asp-for="EditingMatchId" />
+            }
+
+            <div class="field">
+                <label asp-for="GameId">Game</label>
+                <select asp-for="GameId" id="create-game" required>
+                    <option value="">Select a game</option>
+                    @foreach (var game in Model.Games)
+                    {
+                        <option value="@game.Id">@game.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field">
+                <label asp-for="TeamAId">Team A</label>
+                <select asp-for="TeamAId" id="team-a" required>
+                    <option value="">Select first team</option>
+                    @foreach (var team in Model.Teams)
+                    {
+                        <option value="@team.Id" data-game-id="@team.GameId">
+                            @team.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="field">
+                <label asp-for="TeamBId">Team B</label>
+                <select asp-for="TeamBId" id="team-b" required>
+                    <option value="">Select second team</option>
+                    @foreach (var team in Model.Teams)
+                    {
+                        <option value="@team.Id" data-game-id="@team.GameId">
+                            @team.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="field">
+                <label asp-for="MatchDate">Match date</label>
+                <input asp-for="MatchDate"
+                       type="date"
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                       required />
+            </div>
+
+            <div class="field">
+                <label asp-for="Time">Match time</label>
+                <input asp-for="Time" type="time" required />
+            </div>
+
+            <div class="field">
+                <label asp-for="Platform">Streaming platform</label>
+                <input asp-for="Platform"
+                       type="text"
+                       placeholder="e.g. Twitch"
+                       required />
+            </div>
+
+            <div class="field">
+                <label asp-for="Status">Status</label>
+                <select asp-for="Status">
+                    <option value="upcoming">Upcoming</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label asp-for="Score">Score (optional)</label>
+                <input asp-for="Score"
+                       type="text"
+                       placeholder="e.g. 2 - 1" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                @(Model.EditingMatchId.HasValue ? "Save Changes" : "Add Match")
+            </button>
+
+            @if (Model.EditingMatchId.HasValue)
+            {
+                <a asp-page="/AdminMatches" class="btn">
+                    Cancel
+                </a>
+            }
+
+            <div asp-validation-summary="All" class="feedback error"></div>
+
+        </form>
+    </section>
+
+    <section class="section-block">
+        <div class="section-header">
+            <h2>All matches</h2>
+            <span class="section-note">@Model.Matches.Count matches</span>
+        </div>
+
+        @if (Model.Matches.Any())
+        {
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr>
+                            <th style="text-align:left;padding:12px;">Game</th>
+                            <th style="text-align:left;padding:12px;">Team A</th>
+                            <th style="text-align:left;padding:12px;">Team B</th>
+                            <th style="text-align:left;padding:12px;">Date</th>
+                            <th style="text-align:left;padding:12px;">Time</th>
+                            <th style="text-align:left;padding:12px;">Platform</th>
+                            <th style="text-align:left;padding:12px;">Status</th>
+                            <th style="text-align:left;padding:12px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var match in Model.Matches)
+                        {
+                            <tr>
+                                <td style="padding:12px;">@(match.Game?.Name ?? "Unknown")</td>
+                                <td style="padding:12px;">@(match.TeamA?.Name ?? "Unknown")</td>
+                                <td style="padding:12px;">@(match.TeamB?.Name ?? "Unknown")</td>
+                                <td style="padding:12px;">@match.MatchDate.ToString("yyyy-MM-dd")</td>
+                                <td style="padding:12px;">@match.Time</td>
+                                <td style="padding:12px;">@match.Platform</td>
+                                <td style="padding:12px;">@match.Status</td>
+
+                                <td style="padding:12px; white-space:nowrap;">
+                                    <a asp-page-handler="Edit"
+                                       asp-route-id="@match.Id"
+                                       class="btn">
+                                        Edit
+                                    </a>
+
+                                    <form method="post"
+                                          asp-page-handler="Delete"
+                                          asp-route-id="@match.Id"
+                                          style="display:inline;"
+                                          onsubmit="return confirm('Are you sure you want to delete this match?');">
+
+                                        <button type="submit" class="btn">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="empty">No matches found in the database.</p>
+        }
+    </section>
+
+</main>
+
+@section Styles {
+    <style>
+        .match-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            padding: 20px;
+            border: 1px solid var(--border, #334155);
+            border-radius: 12px;
+        }
+
+            .match-form .field {
+                min-width: 0;
+            }
+
+            .match-form button,
+            .match-form .feedback,
+            .match-form .validation-summary-errors {
+                grid-column: 1 / -1;
+            }
+
+            .match-form input,
+            .match-form select {
+                width: 100%;
+            }
+
+        @@media (max-width: 650px) {
+            .match-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const gameSelect = document.getElementById('create-game');
+            const teamA = document.getElementById('team-a');
+            const teamB = document.getElementById('team-b');
+
+            function filterTeams() {
+                const gameId = gameSelect.value;
+
+                [teamA, teamB].forEach(select => {
+                    Array.from(select.options).forEach(option => {
+                        if (!option.value) {
+                            option.hidden = false;
+                            return;
+                        }
+
+                        option.hidden = option.dataset.gameId !== gameId;
+                    });
+
+                    if (select.selectedOptions[0]?.hidden) {
+                        select.value = '';
+                    }
+                });
+            }
+
+            gameSelect.addEventListener('change', filterTeams);
+            filterTeams();
+        });
+    </script>
+}

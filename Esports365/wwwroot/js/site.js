@@ -161,6 +161,7 @@ function initFeaturedGame() {
     });
 }
 
+// Updated for ASP.NET Forms Processing
 function initChoose() {
     const game = $('game-select');
     const team = $('team-select');
@@ -176,86 +177,108 @@ function initChoose() {
             names.map(t =>
                 `<option value="${esc(t)}">${esc(t)}</option>`
             ).join('');
-
-        const saved = safeGet('esports365_team');
-
-        if (names.includes(saved)) {
-            team.value = saved;
-        }
     }
 
     game.addEventListener('change', update);
 
-    if (GAME_TEAMS[safeGet('esports365_game')]) {
-        game.value = safeGet('esports365_game');
-    }
-
     update();
-
-    form.addEventListener('submit', e => {
-        e.preventDefault();
-
-        if (!form.reportValidity()) return;
-
-        safeSet('esports365_game', game.value);
-        safeSet('esports365_team', team.value);
-
-        showFeedback(
-            $('favorite-message'),
-            `Saved ${team.value} as your favorite ${game.value} team (in this browser).`,
-            false
-        );
-
-        const next = form.dataset.next || '/Home';
-
-        setTimeout(() => {
-            window.location.href = next;
-        }, 500);
-    });
 }
 
+// Updated to use matches rendered from SQL Server by Razor Pages
 function initMatches() {
     const search = $('match-search');
     const game = $('match-game');
     const state = $('match-status');
     const suggestions = $('team-suggestions');
+    const grid = $('matches-grid');
+
+    if (!grid) return;
+
+    const cards = Array.from(
+        grid.querySelectorAll('.match-card')
+    );
+
+    const teams = new Set();
+
+    cards.forEach(card => {
+        const teamA = card.dataset.teamA || '';
+        const teamB = card.dataset.teamB || '';
+
+        if (teamA) teams.add(teamA);
+        if (teamB) teams.add(teamB);
+    });
 
     if (suggestions) {
-        suggestions.innerHTML = [
-            ...new Set(DEMO_MATCHES.flatMap(m => [m.a, m.b]))
-        ].map(x =>
-            `<option value="${esc(x)}"></option>`
+        suggestions.innerHTML = [...teams].map(team =>
+            `<option value="${esc(team)}"></option>`
         ).join('');
     }
 
     function update() {
-        let items = DEMO_MATCHES.filter(m =>
-            (!game || !game.value || m.game === game.value) &&
-            (!state || !state.value || m.status === state.value)
-        );
+        const query = (search?.value || '').toLowerCase().trim();
+        const selectedGame = game?.value || '';
+        const selectedStatus = state?.value || '';
 
-        const q = (search?.value || '').toLowerCase().trim();
+        let visibleCount = 0;
 
-        if (q) {
-            items = items.filter(m =>
-                [m.game, m.a, m.b, m.platform]
-                    .some(s => s.toLowerCase().includes(q))
-            );
+        cards.forEach(card => {
+            const matchesGame =
+                !selectedGame ||
+                card.dataset.game === selectedGame;
+
+            const matchesStatus =
+                !selectedStatus ||
+                card.dataset.status === selectedStatus;
+
+            const searchableText = [
+                card.dataset.game || '',
+                card.dataset.teamA || '',
+                card.dataset.teamB || '',
+                card.dataset.platform || ''
+            ].join(' ').toLowerCase();
+
+            const matchesSearch =
+                !query || searchableText.includes(query);
+
+            const visible =
+                matchesGame && matchesStatus && matchesSearch;
+
+            card.hidden = !visible;
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        let emptyMessage = grid.querySelector('.empty');
+
+        if (visibleCount === 0) {
+            if (!emptyMessage) {
+                emptyMessage = document.createElement('p');
+                emptyMessage.className = 'empty';
+                emptyMessage.textContent = 'No matches match the filters.';
+                grid.appendChild(emptyMessage);
+            }
+
+            emptyMessage.hidden = false;
+        } else if (emptyMessage) {
+            emptyMessage.hidden = true;
         }
 
-        renderMatchCards('matches-grid', items);
-
         if ($('match-count')) {
-            $('match-count').textContent = `${items.length} demo matches`;
+            $('match-count').textContent =
+                `${visibleCount} matches`;
         }
     }
 
-    [search, game, state].forEach(el =>
-        el && el.addEventListener(
-            el === search ? 'input' : 'change',
-            update
-        )
-    );
+    [search, game, state].forEach(element => {
+        if (element) {
+            element.addEventListener(
+                element === search ? 'input' : 'change',
+                update
+            );
+        }
+    });
 
     update();
 }

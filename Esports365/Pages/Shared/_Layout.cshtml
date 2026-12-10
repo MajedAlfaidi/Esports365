@@ -1,45 +1,91 @@
 @{
     var pageName = ViewData["Page"]?.ToString() ?? "home";
 }
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Esports365 student esports dashboard, game selector, matches, and demo results" />
+
     <title>Esports365 | @ViewData["Title"]</title>
+
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
     @await RenderSectionAsync("Styles", required: false)
 </head>
+
 <body data-page="@pageName" style="--page-accent:#f5b942">
+
     <a class="skip-link" href="#main-content">Skip to main content</a>
+
     <header class="site-header">
         <div class="header-inner">
+
             <div class="brand">
-                <img class="brand-map" src="~/img/esports-badge.svg" width="240" height="72"
-                     alt="Esports365 project logo — click to learn about us" usemap="#brand-map" />
+                <img class="brand-map"
+                     src="~/img/esports-badge.svg"
+                     width="240"
+                     height="72"
+                     alt="Esports365 project logo — click to learn about us"
+                     usemap="#brand-map" />
+
                 <map name="brand-map">
-                    <area shape="rect" coords="0,0,240,72" asp-page="/About" alt="About Esports365" />
+                    <area shape="rect"
+                          coords="0,0,240,72"
+                          asp-page="/About"
+                          alt="About Esports365" />
                 </map>
             </div>
+
             <nav class="menu" aria-label="Main navigation">
-                <a asp-page="/Home" aria-current="@(pageName == "home" ? "page" : null)">Home</a>
-                <a asp-page="/Matches" aria-current="@(pageName == "matches" ? "page" : null)">Matches</a>
-                <a asp-page="/ChooseTeam" aria-current="@(pageName == "choose" ? "page" : null)">Favorite Team</a>
-                <a asp-page="/About" aria-current="@(pageName == "about" ? "page" : null)">About Us</a>
-                <a asp-page="/Index" aria-current="@(pageName == "login" ? "page" : null)">Login</a>
-                <a asp-page="/SignUp" aria-current="@(pageName == "signup" ? "page" : null)" class="menu-cta">Sign Up</a>
+
+                <a asp-page="/Home"
+                   aria-current="@(pageName == "home" ? "page" : null)">Home</a>
+
+                <a asp-page="/Matches"
+                   aria-current="@(pageName == "matches" ? "page" : null)">Matches</a>
+
+                <a asp-page="/AdminMatches"
+                   aria-current="@(pageName == "admin-matches" ? "page" : null)">Admin</a>
+
+                <a asp-page="/ChooseTeam"
+                   aria-current="@(pageName == "choose" ? "page" : null)">Favorite Team</a>
+
+                <a asp-page="/About"
+                   aria-current="@(pageName == "about" ? "page" : null)">About Us</a>
+
+                <a asp-page="/Index"
+                   aria-current="@(pageName == "login" ? "page" : null)">Login</a>
+
+                <a asp-page="/SignUp"
+                   aria-current="@(pageName == "signup" ? "page" : null)"
+                   class="menu-cta">Sign Up</a>
+
             </nav>
         </div>
     </header>
+
     @RenderBody()
+
     <footer class="footer">
         <div class="footer-inner">
+
             <span>© 2026 Esports365 · CPIS358 university course project</span>
-            <span><a asp-page="/About">About Us</a><a asp-page="/Matches">Matches</a><a href="/Home#top">Back to top</a></span>
+
+            <span>
+                <a asp-page="/About">About Us</a>
+                <a asp-page="/Matches">Matches</a>
+                <a href="/Home#top">Back to top</a>
+            </span>
+
         </div>
     </footer>
+
     <script src="~/js/site.js" asp-append-version="true"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

@@ -1,15 +1,127 @@
 @page
+@model Esports365.Pages.MatchesModel
+
 @{
     Layout = "_Layout";
     ViewData["Title"] = "Matches";
     ViewData["Page"] = "matches";
 }
 
-<main id="main-content" class="container"><section class="hero"><div class="eyebrow">Fixtures • Results • Streams</div><h1>Esports matches</h1><p class="lead">Explore the demonstration schedule for past and upcoming matches. Each match shows a game, matchup, date, time and example streaming platform.</p></section>
-<div class="demo-banner">All matches and broadcast listings are sample data for the assignment, not verified real events.</div>
-<section class="section-block" id="schedule"><div class="section-header"><h2>Match schedule</h2><span id="match-count" class="section-note">Loading...</span></div><form class="filters" role="search" onsubmit="return false"><div class="field"><label for="match-search">Search team or platform</label><input class="search" id="match-search" name="query" type="search" list="team-suggestions" placeholder="Search for a team..." autocomplete="off"><datalist id="team-suggestions"></datalist></div><div class="field"><label for="match-game">Game</label><select id="match-game"><option value="">All games</option><option>VALORANT</option><option>Rocket League</option><option>Counter-Strike 2</option></select></div><div class="field"><label for="match-status">Match status</label><select id="match-status"><option value="">Upcoming + past</option><option value="upcoming">Upcoming</option><option value="completed">Past results</option></select></div></form><div id="matches-grid" class="grid" aria-live="polite"><p class="muted">Loading demo fixtures...</p></div></section></main>
-@section Styles {
-<style>
-    .course-demo-label { letter-spacing: .03em; }
-</style>
-}
+<main id="main-content" class="container">
+
+    <section class="hero">
+        <div class="eyebrow">Fixtures • Results • Streams</div>
+        <h1>Esports matches</h1>
+        <p class="lead">
+            Explore the schedule for past and upcoming matches.
+            Each match shows a game, matchup, date, time and streaming platform.
+        </p>
+    </section>
+
+    <div class="demo-banner">
+        Match information is retrieved from the project database.
+    </div>
+
+    <section class="section-block" id="schedule">
+
+        <div class="section-header">
+            <h2>Match schedule</h2>
+            <span id="match-count" class="section-note">
+                @Model.Matches.Count matches
+            </span>
+        </div>
+
+        <form class="filters" role="search" method="get">
+
+            <div class="field">
+                <label for="match-search">Search team or platform</label>
+                <input class="search"
+                       id="match-search"
+                       name="query"
+                       type="search"
+                       list="team-suggestions"
+                       placeholder="Search for a team..."
+                       autocomplete="off"
+                       value="@Model.Query">
+
+                <datalist id="team-suggestions"></datalist>
+            </div>
+
+            <div class="field">
+                <label for="match-game">Game</label>
+                <select id="match-game">
+                    <option value="">All games</option>
+                    @foreach (var game in Model.Games)
+                    {
+                        <option value="@game.Name">@game.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="match-status">Match status</label>
+                <select id="match-status">
+                    <option value="">Upcoming + past</option>
+                    <option value="upcoming">Upcoming</option>
+                    <option value="completed">Past results</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn">Search</button>
+
+        </form>
+
+        <div id="matches-grid" class="grid" aria-live="polite">
+
+            @if (Model.Matches.Any())
+            {
+                @foreach (var match in Model.Matches)
+                {
+                    <article class="card match-card"
+                             data-game="@(match.Game?.Name ?? "")"
+                             data-status="@match.Status"
+                             data-team-a="@(match.TeamA?.Name ?? "")"
+                             data-team-b="@(match.TeamB?.Name ?? "")"
+                             data-platform="@match.Platform">
+
+                        <div class="badge-row">
+                            <span class="tag">
+                                @(match.Game?.Name ?? "Unknown game")
+                            </span>
+
+                            <span class="tag @(match.Status == "upcoming" ? "gold" : "")">
+                                @(match.Status == "upcoming" ? "Upcoming" : "Final")
+                            </span>
+                        </div>
+
+                        <div class="match-teams">
+                            <span>@(match.TeamA?.Name ?? "Unknown team")</span>
+
+                            <span class="match-vs">
+                                @(match.Status == "upcoming"
+                                    ? "VS"
+                                    : (match.Score ?? "Final"))
+                            </span>
+
+                            <span>@(match.TeamB?.Name ?? "Unknown team")</span>
+                        </div>
+
+                        <div class="match-meta">
+                            @match.MatchDate.ToString("yyyy-MM-dd")
+                            · @match.Time
+                            · @match.Platform
+                        </div>
+
+                    </article>
+                }
+            }
+            else
+            {
+                <p class="empty">No matches available in the database.</p>
+            }
+
+        </div>
+
+    </section>
+
+</main>
