@@ -1,0 +1,70 @@
+@page
+@model Esports365.Pages.PreferencesModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Cookies & Sessions";
+    ViewData["Page"] = "preferences";
+}
+
+<main id="main-content" class="container">
+    <section class="hero" id="top">
+        <div class="eyebrow">Assignment 3 · ASP.NET Core server-side state</div>
+        <h1>Game preferences: Cookies &amp; Sessions</h1>
+        <p class="lead">Choose a game. The server can remember your selection in a browser cookie and track your current visit using Session.</p>
+    </section>
+
+    @if (!string.IsNullOrEmpty(Model.StatusMessage))
+    {
+        <p class="feedback" role="status">@Model.StatusMessage</p>
+    }
+
+    <section class="section-block" aria-labelledby="cookies-title">
+        <div class="section-header"><h2 id="cookies-title">1. Cookies — remember my game</h2></div>
+        <div class="card">
+            <p>Cookies live in the browser. This optional cookie stores only the game name for up to 30 days, not passwords or account information.</p>
+            <form method="post" asp-page-handler="Save">
+                <div class="field">
+                    <label asp-for="SelectedGame">Favorite esport</label>
+                    <select asp-for="SelectedGame" required>
+                        <option value="VALORANT">VALORANT</option>
+                        <option value="Rocket League">Rocket League</option>
+                        <option value="Counter-Strike 2">Counter-Strike 2</option>
+                    </select>
+                    <span asp-validation-for="SelectedGame" class="feedback error"></span>
+                </div>
+                <div class="field">
+                    <label for="remember-game"><input asp-for="RememberGame" id="remember-game" /> Remember my favorite game for 30 days (Cookie)</label>
+                </div>
+                <button class="btn btn-primary" type="submit">Save preference</button>
+            </form>
+            <p><strong>Saved game in Cookie:</strong> @(Model.CookieGame ?? "No game cookie saved")</p>
+            <form method="post" asp-page-handler="ClearCookie">
+                <button class="btn" type="submit">Delete game cookie</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="sessions-title">
+        <div class="section-header"><h2 id="sessions-title">2. Sessions — this browser's visit</h2></div>
+        <div class="card">
+            <p>Sessions hold temporary values on the ASP.NET server. A session ID cookie identifies the browser between requests.</p>
+            <p><strong>Visits to this page in this Session:</strong> @Model.SessionVisits</p>
+            <p><strong>Last selected game in Session:</strong> @(Model.SessionGame ?? "None yet")</p>
+            <form method="post" asp-page-handler="ClearSession">
+                <button class="btn" type="submit">Clear session values</button>
+            </form>
+            <p class="helper">Try refreshing the page, saving another game, or clearing the Session while keeping the browser Cookie. Session values expire after 30 minutes of inactivity or a server restart (in this single-server demo).</p>
+        </div>
+    </section>
+
+    <section class="section-block" aria-labelledby="test-title">
+        <h2 id="test-title">How to demonstrate to the instructor</h2>
+        <ol class="card" style="padding: 1.5rem 2.5rem;">
+            <li>Select VALORANT, check Remember, and click Save.</li>
+            <li>Reload the page: visits increase; the game is saved in Cookie and Session.</li>
+            <li>Click Delete game cookie: the Session still remembers the game.</li>
+            <li>Choose Rocket League without Remember: the Session changes but the game Cookie stays deleted.</li>
+            <li>Click Clear session values: the visit counter restarts at 1 after redirect.</li>
+        </ol>
+    </section>
+</main>

@@ -40,3 +40,18 @@ Each teammate should clone/pull, commit their own contributions, and push from t
 * **Master Page:** All six Razor pages use `Esports365/Pages/Shared/_Layout.cshtml`, with shared header, navigation, logo image map, footer, and script imports. The published `/docs` version is **static HTML**, since GitHub Pages cannot execute ASP.NET Core Razor on the server.
 * **Deployment:** GitHub Pages → branch `master`, folder `/docs`. The Razor project requires an ASP.NET Core hosting environment and is not executed by GitHub Pages.
 * **Demo assets:** Fixture names, dates, results and platforms are illustrative academic examples. No real account is created.
+
+
+## Assignment 3 — SQL Server CRUD, Cookies & Sessions
+
+The Razor Pages app (not static GitHub Pages) now includes a `/Preferences` page reachable through the main navigation:
+- **Cookie:** optional favorite game stored with `Response.Cookies.Append`, read via `Request.Cookies`, removed through `Response.Cookies.Delete`. 30-day lifetime; `HttpOnly`, `SameSite=Lax` and `Secure` on HTTPS. No personal data saved.
+- **Session:** server-side game selection and visit counter using `HttpContext.Session.GetString/SetString/GetInt32/SetInt32`; clear session keys via POST. 30-minute inactivity timeout.
+- **ASP.NET middleware:** `AddDistributedMemoryCache`, `AddSession` in services and `UseSession` in the pipeline.
+- **Database:** the existing `AppDbContext`, EF migrations, seed logic, `AdminMatches` CRUD, and `Matches` DB search remain unchanged from the team's latest code.
+
+### Test on ASP.NET host (not GitHub Pages)
+
+Requires .NET 10 and a valid SQL Server `DefaultConnection` configuration to start the current application. Visit `/Preferences`; select a game, check Remember and submit; refresh, delete game cookie, submit without Remember, and clear session values. The server's SQL startup seed step remains unchanged, so a working DB connection is necessary.
+
+**Hosting caveat:** In-memory session works for a single running instance. Multiple-instance production hosts require a distributed session cache such as Redis or SQL Server.
